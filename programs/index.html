@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SVES–Brown University Programs: Sign in</title>
+<!--
+  Student sign-in page for the SVES–Brown University Programs portal.
+  This page holds only the Google sign-in button. Google returns a signed
+  identity token to the callback below; the page posts it to the portal
+  (an Apps Script web app), which verifies it with Google before anything
+  else happens. Nothing is stored on this page or on this site.
+
+  Two values to fill in before publishing:
+    CLIENT_ID  the Web OAuth client id (Google Cloud > Credentials)
+    PORTAL_URL the Apps Script web app /exec address
+  The page's own address must be listed as an authorized JavaScript origin
+  on that OAuth client.
+-->
+<style>
+  :root { --brown: #4E3629; --ink: #222; --muted: #6c757d; --bg: #f5f5f5; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); padding: 16px; }
+  .card { max-width: 520px; margin: 40px auto; background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.1); overflow: hidden; }
+  .head { background: var(--brown); color: #fff; padding: 22px 24px; text-align: center; }
+  .head h1 { font-size: 21px; font-weight: 600; margin-bottom: 4px; }
+  .head p { opacity: .9; font-size: 14px; }
+  .body { padding: 26px 24px 28px; text-align: center; }
+  .lead { font-size: 15px; line-height: 1.65; color: #333; margin-bottom: 18px; }
+  .gwrap { display: flex; justify-content: center; min-height: 48px; margin: 10px 0 14px; }
+  .hint { font-size: 13px; color: var(--muted); line-height: 1.6; margin-top: 10px; }
+  .warn { display: none; background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 12px 14px; margin: 14px 0 0; color: #856404; font-size: 14px; line-height: 1.6; text-align: left; }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.7; margin: 14px auto 28px; max-width: 520px; }
+  .busy { font-size: 15px; color: var(--brown); font-weight: 600; display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="head">
+    <h1>SVES–Brown University Programs</h1>
+    <p>Student portal</p>
+  </div>
+  <div class="body">
+    <p class="lead">Sign in with your <strong>college Google account</strong> or your <strong>Gmail</strong>. The first time, you will be asked to confirm your name and roll number.</p>
+    <div class="gwrap"><div id="gbtn"></div></div>
+    <p class="busy" id="busy">Signing you in...</p>
+    <div class="warn" id="warn"></div>
+    <p class="hint">On a shared computer, pick your own account in the Google window, and sign out when you finish.</p>
+  </div>
+</div>
+<div class="foot" id="foot"></div>
+
+<form id="postform" method="POST" action="" target="_top" style="display:none;">
+  <input type="hidden" name="credential" id="credential">
+</form>
+
+<script>
+  // Fill these two values before publishing.
+  var CLIENT_ID = '71949764501-cgg91csigvu88q84ddt7aobcvs17ap7d.apps.googleusercontent.com';
+  var PORTAL_URL = 'https://script.google.com/macros/s/AKfycbx9zcrMCcGYgBkP-bJsFMHBSaRBERYe35SuNKl2FuPCh5CgZw1Np7edpRN2LsMkjqge/exec';
+  var FOOTER = 'A Brown University research study | IRB Protocol STUDY00001556';
+
+  document.getElementById('foot').textContent = FOOTER;
+  document.getElementById('postform').action = PORTAL_URL;
+
+  function warn(text) {
+    var w = document.getElementById('warn');
+    w.textContent = text; w.style.display = 'block';
+  }
+  function onCredential(response) {
+    if (!response || !response.credential) { warn('Google did not return a sign-in. Please try again.'); return; }
+    document.getElementById('credential').value = response.credential;
+    document.getElementById('busy').style.display = 'block';
+    document.getElementById('postform').submit();
+  }
+  function renderButton() {
+    if (!window.google || !google.accounts || !google.accounts.id) {
+      warn('The Google sign-in button could not load. Check the internet connection and reload this page.');
+      return;
+    }
+    google.accounts.id.initialize({
+      client_id: CLIENT_ID,
+      callback: onCredential,
+      auto_select: false,
+      cancel_on_tap_outside: true,
+      ux_mode: 'popup',
+      context: 'signin',
+      itp_support: true
+    });
+    google.accounts.id.renderButton(document.getElementById('gbtn'), {
+      type: 'standard', theme: 'outline', size: 'large', text: 'continue_with',
+      shape: 'rectangular', logo_alignment: 'left', width: 300
+    });
+  }
+  if (CLIENT_ID.indexOf('FILL-IN') === 0 || PORTAL_URL.indexOf('FILL-IN') === 0) {
+    warn('This page is not configured yet (client id or portal address missing).');
+  }
+  window.addEventListener('load', function () { setTimeout(renderButton, 50); });
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="renderButton()"></script>
+</body>
+</html>
