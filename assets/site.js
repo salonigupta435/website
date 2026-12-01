@@ -98,3 +98,43 @@ document.querySelectorAll('.theme-toggle').forEach(b => {
     try { localStorage.setItem('theme', next); } catch (e) {}
   });
 });
+
+// Research map: show the studies in a state on hover, focus or tap.
+(function () {
+  const wrap = document.getElementById('map');
+  if (!wrap) return;
+  const tip = wrap.querySelector('.map-tip');
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let current = null;
+  function show(p, x, y) {
+    current = p;
+    wrap.querySelectorAll('[data-state].on').forEach(o => o.classList.remove('on'));
+    p.classList.add('on');
+    tip.innerHTML = '<b>' + esc(p.dataset.state) + '</b><ul>' +
+      p.dataset.studies.split(' || ').map(s => {
+        const [title, detail] = s.split(' :: ');
+        return '<li><span class="tip-title">' + esc(title) + '</span>' + (detail ? '<span class="tip-detail">' + esc(detail) + '</span>' : '') + '</li>';
+      }).join('') + '</ul>';
+    tip.hidden = false;
+    const r = wrap.getBoundingClientRect();
+    tip.style.left = '0px'; tip.style.top = '0px';
+    if (x === undefined) { const b = p.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top + b.height / 2; }
+    const w = tip.offsetWidth, th = tip.offsetHeight;
+    // Sit beside the pointer, to the right where there is room, otherwise to the left.
+    let left = x - r.left + 18;
+    if (r.left + left + w > document.documentElement.clientWidth - 8) left = x - r.left - w - 18;
+    let top = Math.max(-8, y - r.top - th / 2);
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }
+  function hide() { current = null; tip.hidden = true; wrap.querySelectorAll('[data-state].on').forEach(o => o.classList.remove('on')); }
+  wrap.querySelectorAll('[data-state]').forEach(p => {
+    p.querySelector('title')?.remove();
+    p.addEventListener('mouseenter', e => show(p, e.clientX, e.clientY));
+    p.addEventListener('mousemove', e => show(p, e.clientX, e.clientY));
+    p.addEventListener('mouseleave', hide);
+    p.addEventListener('focus', () => show(p));
+    p.addEventListener('blur', hide);
+    p.addEventListener('click', e => { e.stopPropagation(); current === p && e.pointerType !== 'mouse' ? hide() : show(p, e.clientX, e.clientY); });
+  });
+  document.addEventListener('click', e => { if (!wrap.contains(e.target)) hide(); });
+})();

@@ -399,3 +399,26 @@ h1 { font-family: var(--display); font-weight: 600; font-size: 52px; line-height
   .masthead.slim .nav a:first-child { display: none; }
   .masthead.slim .name { font-size: 18px; }
 }
+
+/* Research map card (research.html#map) */
+:root { --map-base: #e7e1dc; --map-line: #ffffff; --map-hi: #734332; }
+:root[data-theme="dark"] { --map-base: #3a302c; --map-line: #211b19; --map-hi: #e0a990; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --map-base: #3a302c; --map-line: #211b19; --map-hi: #e0a990; }
+}
+.photos-3 { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.photos-3 img { aspect-ratio: 4 / 3; }
+.map-ph { position: relative; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--rule); border-radius: 4px; }
+.india-map { height: 94%; width: auto; display: block; }
+.india-map .st { fill: var(--map-base); stroke: var(--map-line); stroke-width: 1; stroke-linejoin: round; }
+.india-map .on-map { fill: var(--map-hi); stroke-width: 1.4; cursor: pointer; outline: none; transition: opacity .15s ease; }
+.india-map:hover .on-map, .india-map:focus-within .on-map { opacity: .45; }
+.india-map .on-map:hover, .india-map .on-map:focus, .india-map .on-map.on { opacity: 1; }
+.map-tip { position: absolute; z-index: 5; width: max-content; max-width: 300px; padding: 10px 12px; border-radius: 6px; background: var(--card); color: var(--ink); border: 1px solid var(--rule); box-shadow: 0 12px 30px -14px rgba(0, 0, 0, .4); font-family: var(--sans); font-size: 13px; line-height: 1.4; pointer-events: none; }
+.map-tip b { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--brown); }
+.map-tip ul { margin: 0; padding: 0; list-style: none; }
+.map-tip li + li { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+.map-tip .tip-title { display: block; font-weight: 600; }
+.map-tip .tip-detail { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+@media (max-width: 1000px) { .photos-3 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) { .photos-3 { grid-template-columns: 1fr; } }
