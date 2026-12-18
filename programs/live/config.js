@@ -1,0 +1,27 @@
+// Session 1 live answers: the list of questions for the phone page.
+// Answers go into the Google Form "Session live answers (do not edit)" as: question number,
+// answer, and a random code for the phone. The sign-in (email and the same code) goes into a
+// second Form, so the answer sheet holds no email addresses.
+window.LIVE = {
+  session: 'Session 1',
+  clientId: '71949764501-cgg91csigvu88q84ddt7aobcvs17ap7d.apps.googleusercontent.com',
+  form: 'https://docs.google.com/forms/d/e/1FAIpQLSe1ZLL0t9daZTTYUEWgnxiUWLqT_3pUHsZVniUge_XwUpBylw/formResponse',
+  entryQ: 'entry.182524938',
+  entryA: 'entry.19837588',
+  entryId: 'entry.1579882031',
+  signin: null,   // { form, entryWho, entryId } once the sign-in Form exists
+  questions: [
+    { n: 1, text: 'Which app do you spend the most time on?',
+      options: ['YouTube', 'Instagram', 'WhatsApp', 'Wikipedia (I can hope!)'] },
+    { n: 2, text: 'What does this line show?', open: true, hint: 'One or two words' },
+    { n: 3, text: 'Why might the company not try?', open: true, hint: 'One reason, in a few words' },
+    { n: 4, text: 'How many of your four acres do you plant with the new seed?',
+      options: ['None', 'One acre', 'All four'] },
+    { n: 5, text: 'What would make you plant more?', open: true, hint: 'A few words' },
+    { n: 6, text: 'Out of 100 children, how many died before growing up?',
+      options: ['20 then, 15 now', '20 then, 4 now', '50 then, 15 now', '50 then, 4 now'] },
+    { n: 7, text: 'A problem in one of your schools',
+      hint: 'One answer for your group. Please do not name the school or any teacher.',
+      fields: ['Who has the problem?', 'Where?', 'What goes wrong?', 'Why does it happen?', 'What does it lead to?'] }
+  ]
+};

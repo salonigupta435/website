@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Session 1: your answers</title>
+<!--
+  Live answers for a Program B session. Students sign in once with Google (the page reads
+  the email from Google's token; nothing is sent to the portal). Each answer goes into a
+  Google Form as: question number, answer, and a random code for this phone. The email or
+  roll number goes once, with the same code, into a separate sign-in Form.
+-->
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:18px/1.4 "Segoe UI",Arial,sans-serif;background:#FCF4E4;color:#14262B;padding:20px 16px 40px;max-width:520px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:#4C6066;margin:0 0 18px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 22px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid #C9B98F;background:#FFFDF8;color:#14262B;padding:14px 12px;font-weight:600}
+.nums button{font-size:22px;padding:14px 4px}
+.nums button.on{background:#0B3A3D;border-color:#0B3A3D;color:#fff}
+.nums button.done::after{content:" \2713";color:#0E5E5C}
+.nums button.on.done::after{color:#F0B24A}
+#gate,#main,#q{display:none}
+#qt{font-size:21px;font-weight:600;margin:0 0 14px}
+.opt{display:block;width:100%;text-align:left;margin:0 0 10px;font-size:19px}
+.opt b{display:inline-block;width:1.6em;color:#9A4B0B}
+input{font:inherit;width:100%;padding:14px 12px;border:2px solid #C9B98F;border-radius:12px;background:#fff;margin:0 0 10px}
+label{display:block;font-size:16px;color:#4C6066;margin:0 0 4px}
+.send{width:100%;background:#0B3A3D;border-color:#0B3A3D;color:#fff}
+.hint{color:#4C6066;font-size:16px;margin:0 0 8px}
+#msg{margin:14px 0 0;padding:14px;border-radius:12px;background:#E7EFED;font-weight:600;display:none}
+#msg.bad{background:#F8D9C4}
+.gwrap{min-height:48px;margin:16px 0}
+.link{background:none;border:0;padding:6px 0;color:#0E5E5C;text-decoration:underline;font-weight:400}
+#me{font-size:15px;color:#4C6066;margin:0 0 14px}
+#alt{display:none;margin:10px 0 0}
+</style></head><body>
+<h1 id="ttl"></h1>
+<div id="gate">
+  <p class="sub">Sign in once with your college Google account or your Gmail. Your answers are saved with your email address.</p>
+  <div class="gwrap"><div id="gbtn"></div></div>
+  <button class="link" id="altlink">Cannot sign in? Type your roll number.</button>
+  <div id="alt"><label for="roll">College and roll number</label><input id="roll" maxlength="40" autocomplete="off"><button class="send" id="rollgo">Continue</button></div>
+</div>
+<div id="main">
+  <p id="me"></p>
+  <p class="sub">Tap the question number shown on the screen.</p>
+  <div class="nums" id="nums"></div>
+  <div id="q"><p id="qt"></p><div id="body"></div><p id="msg"></p></div>
+</div>
+<script src="config.js"></script>
+<script>
+const L=window.LIVE,$=id=>document.getElementById(id),key=n=>'live:'+L.session+':'+n,WHO='live:who',ID='live:id',SENT='live:signin:'+L.session;
+let cur=null;
+$('ttl').textContent=L.session+': your answers';
+function who(){return localStorage.getItem(WHO)||''}
+function pid(){let v=localStorage.getItem(ID);if(!v){v='p'+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36).padStart(2,'0')).join('');localStorage.setItem(ID,v)}return v}
+async function signin(tries){const s=L.signin;if(!s||!who()||localStorage.getItem(SENT)===who())return;tries=tries||0;
+  const p=new URLSearchParams();p.set(s.entryWho,who());p.set(s.entryId,pid());
+  try{await fetch(s.form,{method:'POST',mode:'no-cors',body:p});localStorage.setItem(SENT,who())}catch(e){if(tries<4)setTimeout(()=>signin(tries+1),1500+Math.random()*2500)}}
+function start(){if(!who()){$('gate').style.display='block';return}
+  $('gate').style.display='none';$('main').style.display='block';signin();$('me').textContent='You are '+who().replace(/^roll:/,'')+'.'}
+function setWho(v){localStorage.setItem(WHO,v);start()}
+function onCredential(r){try{const p=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
+  if(p.email)setWho(p.email.toLowerCase())}catch(e){$('alt').style.display='block'}}
+function renderButton(){if(!window.google||!google.accounts||!google.accounts.id||who())return;
+  google.accounts.id.initialize({client_id:L.clientId,callback:onCredential,auto_select:false,ux_mode:'popup',context:'signin',itp_support:true});
+  google.accounts.id.renderButton($('gbtn'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'rectangular',logo_alignment:'left',width:300})}
+$('altlink').onclick=()=>{$('alt').style.display='block';$('roll').focus()};
+$('rollgo').onclick=()=>{const v=$('roll').value.trim();if(v.length>=3)setWho('roll:'+v)};
+L.questions.forEach(q=>{const b=document.createElement('button');b.textContent=q.n;b.id='n'+q.n;
+  if(localStorage.getItem(key(q.n)))b.classList.add('done');b.onclick=()=>open(q);$('nums').append(b)});
+function say(t,bad){const m=$('msg');m.textContent=t;m.className=bad?'bad':'';m.style.display=t?'block':'none'}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+function open(q){cur=q;document.querySelectorAll('.nums button').forEach(b=>b.classList.toggle('on',b.id==='n'+q.n));
+  $('q').style.display='block';$('qt').textContent=q.text;const body=$('body');body.textContent='';say('');
+  const was=localStorage.getItem(key(q.n));
+  if(was){say('Your answer: '+was+'. Look at the screen.');return}
+  if(q.fields){if(q.hint)body.append(el('p','hint',q.hint));
+    const ins=q.fields.map((f,i)=>{const l=el('label','',f);const x=el('input');x.maxLength=120;x.autocomplete='off';l.htmlFor=x.id='f'+i;body.append(l,x);return x});
+    const s=el('button','send','Send');s.onclick=()=>{const v=ins.map(x=>x.value.trim());if(v.every(Boolean))send(q,v.join(' | '));else say('Please fill in every line.',true)};body.append(s)}
+  else if(q.open){const i=el('input');i.maxLength=40;i.autocomplete='off';i.id='txt';
+    const s=el('button','send','Send');const go=()=>{const v=i.value.trim();if(v)send(q,v)};s.onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()};
+    body.append(el('p','hint',q.hint||''),i,s);i.focus()}
+  else q.options.forEach((o,k)=>{const b=el('button','opt');b.append(el('b','','ABCD'[k]),document.createTextNode(o));b.onclick=()=>send(q,o);body.append(b)})}
+async function send(q,a,tries){tries=tries||0;$('body').querySelectorAll('button,input').forEach(e=>e.disabled=true);say('Sending...');
+  const p=new URLSearchParams();p.set(L.entryQ,String(q.n));p.set(L.entryA,a);p.set(L.entryId,pid());
+  try{await fetch(L.form,{method:'POST',mode:'no-cors',body:p});
+    localStorage.setItem(key(q.n),a);$('n'+q.n).classList.add('done');$('body').textContent='';say('Sent: '+a+'. Look at the screen.')}
+  catch(e){if(tries<3){setTimeout(()=>send(q,a,tries+1),800+Math.random()*1500)}
+    else{$('body').querySelectorAll('button,input').forEach(e=>e.disabled=false);say('Could not send. Check your internet and tap again.',true)}}}
+start();addEventListener('load',()=>setTimeout(renderButton,50));
+setTimeout(()=>{if(!who()&&!$('gbtn').firstChild)$('alt').style.display='block'},6000);
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="renderButton()"></script>
+</body></html>
