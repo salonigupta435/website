@@ -10,6 +10,7 @@ window.LIVE = {
   entryA: 'entry.19837588',
   entryId: 'entry.1579882031',
   detectBlock: false,  // keep false: browsers refuse the check this flag switches on, and no answer is sent
+  hideText: true,   // phones show only "Question N" and the letters; the wording is on the slide
   signin: null,   // { form, entryWho, entryId } once the sign-in Form exists
   questions: [
     { n: 1, text: 'Which app do you spend the most time on?',
