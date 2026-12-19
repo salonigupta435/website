@@ -56,6 +56,7 @@ let cur=null;
 $('ttl').textContent=L.session+': your answers';
 if(TEST){const t=document.createElement('p');t.textContent='TEST MODE. These answers are not counted in the session. You can answer a question again and again.';t.style.cssText='background:#F0B24A;color:#14262B;font-weight:bold;padding:10px 12px;border-radius:8px;margin:0 0 12px';$('ttl').after(t)}
 function who(){return localStorage.getItem(WHO)||''}
+function tag(){const w=who();return w.includes('@')?w.split('@').pop().replace(/[^a-z0-9.-]/g,''):'roll'}
 function pid(){let v=localStorage.getItem(ID);if(!v){v=(TEST?'test':'p')+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36).padStart(2,'0')).join('');localStorage.setItem(ID,v)}return v}
 async function signin(tries){const s=L.signin;if(TEST||!s||!who()||localStorage.getItem(SENT)===who())return;tries=tries||0;
   const p=new URLSearchParams();p.set(s.entryWho,who());p.set(s.entryId,pid());
@@ -86,8 +87,9 @@ function open(q){cur=q;document.querySelectorAll('.nums button').forEach(b=>b.cl
     body.append(el('p','hint',q.hint||''),i,s);i.focus()}
   else q.options.forEach((o,k)=>{const b=el('button','opt');b.append(el('b','','ABCD'[k]),document.createTextNode(o));b.onclick=()=>send(q,o);body.append(b)})}
 async function send(q,a,tries){tries=tries||0;$('body').querySelectorAll('button,input').forEach(e=>e.disabled=true);say('Sending...');
-  const p=new URLSearchParams();p.set(L.entryQ,String(q.n));p.set(L.entryA,a);p.set(L.entryId,pid());
-  try{await fetch(L.form,{method:'POST',mode:'no-cors',body:p});
+  const p=new URLSearchParams();p.set(L.entryQ,String(q.n));p.set(L.entryA,a);p.set(L.entryId,pid()+'@'+tag());
+  try{const r=await fetch(L.form,{method:'POST',mode:'no-cors',redirect:L.detectBlock?'manual':'follow',body:p});
+    if(L.detectBlock&&r.type==='opaqueredirect'){$('body').querySelectorAll('button,input').forEach(e=>e.disabled=false);say('Not sent. Google is blocking this Wi-Fi. Turn off Wi-Fi, use mobile data, and tap again.',true);return}
     localStorage.setItem(key(q.n),a);$('n'+q.n).classList.add('done');$('body').textContent='';say('Sent: '+a+'. Look at the screen.')}
   catch(e){if(tries<3){setTimeout(()=>send(q,a,tries+1),800+Math.random()*1500)}
     else{$('body').querySelectorAll('button,input').forEach(e=>e.disabled=false);say('Could not send. Check your internet and tap again.',true)}}}
