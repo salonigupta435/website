@@ -14,6 +14,8 @@ window.LIVE = {
   gate: 'https://docs.google.com/spreadsheets/d/1gobvj_w0OqCT1VnqyZtdHaT-0Pfluk0wCqs8VarFEX8/gviz/tq?sheet=Gate&headers=1&range=A1:C10',
   // attendance and groups: one row for each student, to a private Form and Sheet
   attend: { form: 'https://docs.google.com/forms/d/e/1FAIpQLSeWhIk8hlKhhQf3LIzMX2U6ngnv_VC-jhqJxzPhxWMQjmaBaA/formResponse', entry: 'entry.227882537' },
+  // classmates' names for the group step: one file for each college, {c} = BVRITH, SVECW or VIT. Remove after the session.
+  names: 'names-{c}.json',
   signin: null,   // { form, entryWho, entryId } once the sign-in Form exists
   questions: [
     { n: 1, counts: true, text: 'Which app does each person in your group spend the most time on?',
