@@ -12,6 +12,8 @@ window.LIVE = {
   detectBlock: false,  // keep false: browsers refuse the check this flag switches on, and no answer is sent
   // which questions are open: the Sheet tab "Gate" (question, open, open in test mode)
   gate: 'https://docs.google.com/spreadsheets/d/1gobvj_w0OqCT1VnqyZtdHaT-0Pfluk0wCqs8VarFEX8/gviz/tq?sheet=Gate&headers=1&range=A1:C10',
+  // attendance and groups: one row for each student, to a private Form and Sheet
+  attend: { form: 'https://docs.google.com/forms/d/e/1FAIpQLSeWhIk8hlKhhQf3LIzMX2U6ngnv_VC-jhqJxzPhxWMQjmaBaA/formResponse', entry: 'entry.227882537' },
   signin: null,   // { form, entryWho, entryId } once the sign-in Form exists
   questions: [
     { n: 1, counts: true, text: 'Which app does each person in your group spend the most time on?',
