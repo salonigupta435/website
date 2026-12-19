@@ -80,10 +80,10 @@ function renderButton(){if(!window.google||!google.accounts||!google.accounts.id
 $('rollgo').onclick=()=>{const c=$('col').value,v=$('roll').value.trim().toUpperCase().replace(/\s+/g,'');
   if(!c){$('gmsg').textContent='Choose your college.';return}if(v.length<5){$('gmsg').textContent='Type your full roll number.';return}setWho('roll:'+c+' '+v)};
 L.questions.forEach(q=>{const b=document.createElement('button');b.textContent=q.n;b.id='n'+q.n;
-  if(localStorage.getItem(key(q.n)))b.classList.add('done');b.onclick=()=>open(q);$('nums').append(b)});
+  if(localStorage.getItem(key(q.n)))b.classList.add('done');b.onclick=()=>openQ(q);$('nums').append(b)});
 function say(t,bad){const m=$('msg');m.textContent=t;m.className=bad?'bad':'';m.style.display=t?'block':'none'}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
-function open(q){cur=q;document.querySelectorAll('.nums button').forEach(b=>b.classList.toggle('on',b.id==='n'+q.n));
+function openQ(q){cur=q;document.querySelectorAll('.nums button').forEach(b=>b.classList.toggle('on',b.id==='n'+q.n));
   $('q').style.display='block';$('qt').textContent=q.text;const body=$('body');body.textContent='';say('');
   const was=localStorage.getItem(key(q.n));
   if(was&&!TEST){say('Your answer: '+was+'. Look at the screen.');return}
