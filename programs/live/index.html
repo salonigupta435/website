@@ -74,7 +74,7 @@ textarea{font:inherit;width:100%;padding:12px;border:2px solid #C9B98F;border-ra
   <button class="link" id="rc" style="display:none"></button>
   <div id="q"><p id="qt"></p><div id="body"></div><p id="msg"></p></div>
 </div>
-<script src="config.js?v=202612182303"></script>
+<script src="config.js?v=202612182310"></script>
 <script>
 const TEST=/[?&]test=1/.test(location.search);
 const LS=(()=>{try{localStorage.getItem('x');return localStorage}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();
@@ -173,7 +173,7 @@ function openQ(q,chg){pick(q);$('qt').textContent=q.text;const body=$('body');sa
     const rs=q.ratings.map(([k,lab])=>{body.append(el('label','',lab));const row=el('div','rt');let v=0;
       const bs=[1,2,3,4,5].map(n=>{const b=el('button','',String(n));b.onclick=()=>{v=n;bs.forEach((x,i)=>x.classList.toggle('on',i+1===n))};row.append(b);return b});body.append(row);return()=>k+'='+v});
     const ins=q.fields.map(([k,lab],i)=>{const l=el('label','',lab),x=el('textarea');x.maxLength=300;x.rows=2;l.htmlFor=x.id='f'+i;body.append(l,x);return()=>k+': '+x.value.trim().replace(/\|/g,'/')});
-    const s=el('button','send','Send');s.onclick=()=>{const r=rs.map(f=>f());if(r.some(x=>x.endsWith('=0'))){say('Please choose 1 to 5 on each of the six lines.',true);return}send(q,r.join('; ')+' | '+ins.map(f=>f()).join(' | '))};body.append(s)}
+    const s=el('button','send','Send');s.onclick=()=>{const r=rs.map(f=>f());if(r.some(x=>x.endsWith('=0'))){say('Please choose 1 to 5 on each of the six lines.',true);return}const tx=ins.map(f=>f());if(tx.some(x=>x.trim().endsWith(':'))){say('Please write an answer in each of the three boxes.',true);return}send(q,r.join('; ')+' | '+tx.join(' | '))};body.append(s)}
   else if(q.fields){if(q.hint)body.append(el('p','hint',q.hint));
     const ins=q.fields.map((f,i)=>{const l=el('label','',f);const x=el('input');x.maxLength=120;x.autocomplete='off';l.htmlFor=x.id='f'+i;body.append(l,x);return x});
     const s=el('button','send','Send');s.onclick=()=>{const v=ins.map(x=>x.value.trim());if(v.every(Boolean))send(q,v.join(' | '));else say('Please fill in every line.',true)};body.append(s)}
