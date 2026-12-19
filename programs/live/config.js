@@ -9,7 +9,7 @@ window.LIVE = {
   entryQ: 'entry.182524938',
   entryA: 'entry.19837588',
   entryId: 'entry.1579882031',
-  detectBlock: false,   // false = do not check for Google's robot wall (use if phones wrongly say "Not sent")
+  detectBlock: false,  // keep false: browsers refuse the check this flag switches on, and no answer is sent
   signin: null,   // { form, entryWho, entryId } once the sign-in Form exists
   questions: [
     { n: 1, text: 'Which app do you spend the most time on?',

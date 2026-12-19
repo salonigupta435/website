@@ -33,14 +33,21 @@ label{display:block;font-size:16px;color:#4C6066;margin:0 0 4px}
 .gwrap{min-height:48px;margin:16px 0}
 .link{background:none;border:0;padding:6px 0;color:#0E5E5C;text-decoration:underline;font-weight:400}
 #me{font-size:15px;color:#4C6066;margin:0 0 14px}
-#alt{display:none;margin:10px 0 0}
+select{font:inherit;width:100%;padding:14px 12px;border:2px solid #C9B98F;border-radius:12px;background:#fff;margin:0 0 10px;color:#14262B}
+.or{margin:22px 0 12px;padding-top:16px;border-top:2px solid #E6D9B8;color:#4C6066}
+#gmsg{margin:10px 0 0;color:#9A4B0B;font-weight:600}
 </style></head><body>
 <h1 id="ttl"></h1>
 <div id="gate">
-  <p class="sub">Sign in once with your college Google account or your Gmail. Your answers are saved with your email address.</p>
+  <p class="sub">Sign in once with your college Google account.</p>
   <div class="gwrap"><div id="gbtn"></div></div>
-  <button class="link" id="altlink">Cannot sign in? Type your roll number.</button>
-  <div id="alt"><label for="roll">College and roll number</label><input id="roll" maxlength="40" autocomplete="off"><button class="send" id="rollgo">Continue</button></div>
+  <p class="or">If the Google button does not work, use this instead.</p>
+  <label for="col">Your college</label>
+  <select id="col"><option value="">Choose your college</option><option value="BVRITH">BVRIT Hyderabad</option><option value="BVRITN">BVRIT Narsapur</option><option value="SVECW">SVECW, Bhimavaram</option><option value="VIT">Vishnu Institute of Technology, Bhimavaram</option></select>
+  <label for="roll">Your roll number</label>
+  <input id="roll" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="For example 24B01A4503">
+  <button class="send" id="rollgo">Continue</button>
+  <p id="gmsg"></p>
 </div>
 <div id="main">
   <p id="me"></p>
@@ -56,21 +63,22 @@ let cur=null;
 $('ttl').textContent=L.session+': your answers';
 if(TEST){const t=document.createElement('p');t.textContent='TEST MODE. These answers are not counted in the session. You can answer a question again and again.';t.style.cssText='background:#F0B24A;color:#14262B;font-weight:bold;padding:10px 12px;border-radius:8px;margin:0 0 12px';$('ttl').after(t)}
 function who(){return localStorage.getItem(WHO)||''}
-function tag(){const w=who();return w.includes('@')?w.split('@').pop().replace(/[^a-z0-9.-]/g,''):'roll'}
+const COL={'bvrithyderabad.edu.in':'BVRITH','bvrit.ac.in':'BVRITN','svecw.edu.in':'SVECW','vishnu.edu.in':'VIT'};
+function tag(){const w=who();if(w.startsWith('roll:'))return w.slice(5).split(' ')[0]||'other';return COL[w.split('@').pop()]||'other'}
 function pid(){let v=localStorage.getItem(ID);if(!v){v=(TEST?'test':'p')+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36).padStart(2,'0')).join('');localStorage.setItem(ID,v)}return v}
 async function signin(tries){const s=L.signin;if(TEST||!s||!who()||localStorage.getItem(SENT)===who())return;tries=tries||0;
   const p=new URLSearchParams();p.set(s.entryWho,who());p.set(s.entryId,pid());
   try{await fetch(s.form,{method:'POST',mode:'no-cors',body:p});localStorage.setItem(SENT,who())}catch(e){if(tries<4)setTimeout(()=>signin(tries+1),1500+Math.random()*2500)}}
 function start(){if(!who()){$('gate').style.display='block';return}
-  $('gate').style.display='none';$('main').style.display='block';signin();$('me').textContent='You are '+who().replace(/^roll:/,'')+'.'}
+  $('gate').style.display='none';$('main').style.display='block';signin();$('me').textContent='You are '+who().replace(/^roll:/,'')+'.';$('me').append(' ',Object.assign(document.createElement('button'),{className:'link',textContent:'Not you?',onclick:()=>{localStorage.removeItem(WHO);location.reload()}}))}
 function setWho(v){localStorage.setItem(WHO,v);start()}
 function onCredential(r){try{const p=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
-  if(p.email)setWho(p.email.toLowerCase())}catch(e){$('alt').style.display='block'}}
+  if(p.email)setWho(p.email.toLowerCase())}catch(e){$('gmsg').textContent='Google sign-in did not work. Use your college and roll number.'}}
 function renderButton(){if(!window.google||!google.accounts||!google.accounts.id||who())return;
   google.accounts.id.initialize({client_id:L.clientId,callback:onCredential,auto_select:false,ux_mode:'popup',context:'signin',itp_support:true});
   google.accounts.id.renderButton($('gbtn'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'rectangular',logo_alignment:'left',width:300})}
-$('altlink').onclick=()=>{$('alt').style.display='block';$('roll').focus()};
-$('rollgo').onclick=()=>{const v=$('roll').value.trim();if(v.length>=3)setWho('roll:'+v)};
+$('rollgo').onclick=()=>{const c=$('col').value,v=$('roll').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!c){$('gmsg').textContent='Choose your college.';return}if(v.length<5){$('gmsg').textContent='Type your full roll number.';return}setWho('roll:'+c+' '+v)};
 L.questions.forEach(q=>{const b=document.createElement('button');b.textContent=q.n;b.id='n'+q.n;
   if(localStorage.getItem(key(q.n)))b.classList.add('done');b.onclick=()=>open(q);$('nums').append(b)});
 function say(t,bad){const m=$('msg');m.textContent=t;m.className=bad?'bad':'';m.style.display=t?'block':'none'}
@@ -94,7 +102,7 @@ async function send(q,a,tries){tries=tries||0;$('body').querySelectorAll('button
   catch(e){if(tries<3){setTimeout(()=>send(q,a,tries+1),800+Math.random()*1500)}
     else{$('body').querySelectorAll('button,input').forEach(e=>e.disabled=false);say('Could not send. Check your internet and tap again.',true)}}}
 start();addEventListener('load',()=>setTimeout(renderButton,50));
-setTimeout(()=>{if(!who()&&!$('gbtn').firstChild)$('alt').style.display='block'},6000);
+/* the college and roll number form is always shown */
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="renderButton()"></script>
 </body></html>
