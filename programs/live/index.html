@@ -74,7 +74,7 @@ textarea{font:inherit;width:100%;padding:12px;border:2px solid #C9B98F;border-ra
   <button class="link" id="rc" style="display:none"></button>
   <div id="q"><p id="qt"></p><div id="body"></div><p id="msg"></p></div>
 </div>
-<script src="config.js?v=202612182300"></script>
+<script src="config.js?v=202612182303"></script>
 <script>
 const TEST=/[?&]test=1/.test(location.search);
 const LS=(()=>{try{localStorage.getItem('x');return localStorage}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();
@@ -159,7 +159,7 @@ L.questions.forEach(q=>{const b=document.createElement('button');b.textContent=q
   if(LS.getItem(key(q.n)))b.classList.add('done');b.onclick=()=>tap(q);$('nums').append(b)});paint();
 function say(t,bad){const m=$('msg');m.textContent=t;m.className=bad?'bad':'';m.style.display=t?'block':'none'}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
-function pick(q){cur=q;document.querySelectorAll('.nums button').forEach(b=>b.classList.toggle('on',b.id==='n'+q.n));$('q').style.display='block';$('body').textContent=''}
+function pick(q){cur=q;document.querySelectorAll('.nums button').forEach(b=>b.classList.toggle('on',b.id==='n'+q.n));$('q').style.display='block';$('body').textContent='';setTimeout(()=>{try{$('q').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},60)}
 async function tap(q){if(!isOpen(q.n)){pick(q);$('qt').textContent='Question '+q.n;say('Checking...');await refresh();
     if(!isOpen(q.n)){if(cur===q)say('Question '+q.n+' is not open yet. It opens when its slide is on the screen. Tap '+q.n+' again then.');return}if(cur!==q)return}
   openQ(q)}
