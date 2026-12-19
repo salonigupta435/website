@@ -35,6 +35,9 @@ label{display:block;font-size:16px;color:#4C6066;margin:0 0 4px}
 #me{font-size:15px;color:#4C6066;margin:0 0 14px}
 select{font:inherit;width:100%;padding:14px 12px;border:2px solid #C9B98F;border-radius:12px;background:#fff;margin:0 0 10px;color:#14262B}
 .or{margin:22px 0 12px;padding-top:16px;border-top:2px solid #E6D9B8;color:#4C6066}
+.nums button.lock{opacity:.4}
+.rt{display:flex;gap:8px;margin:0 0 14px}.rt button{flex:1;padding:12px 0;font-size:18px}.rt button.on{background:#0B3A3D;border-color:#0B3A3D;color:#fff}
+textarea{font:inherit;width:100%;padding:12px;border:2px solid #C9B98F;border-radius:12px;background:#fff;margin:0 0 12px;resize:vertical}
 #gmsg{margin:10px 0 0;color:#9A4B0B;font-weight:600}
 </style></head><body>
 <h1 id="ttl"></h1>
@@ -43,7 +46,7 @@ select{font:inherit;width:100%;padding:14px 12px;border:2px solid #C9B98F;border
   <div class="gwrap"><div id="gbtn"></div></div>
   <p class="or">If the Google button does not work, use this instead.</p>
   <label for="col">Your college</label>
-  <select id="col"><option value="">Choose your college</option><option value="BVRITH">BVRIT Hyderabad</option><option value="BVRITN">BVRIT Narsapur</option><option value="SVECW">SVECW, Bhimavaram</option><option value="VIT">Vishnu Institute of Technology, Bhimavaram</option></select>
+  <select id="col"><option value="">Choose your college</option><option value="BVRITH">BVRIT Hyderabad</option><option value="SVECW">SVECW, Bhimavaram</option><option value="VIT">Vishnu Institute of Technology, Bhimavaram</option></select>
   <label for="roll">Your roll number</label>
   <input id="roll" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="For example 24B01A4503">
   <button class="send" id="rollgo">Continue</button>
@@ -58,10 +61,12 @@ select{font:inherit;width:100%;padding:14px 12px;border:2px solid #C9B98F;border
 <script src="config.js"></script>
 <script>
 const TEST=/[?&]test=1/.test(location.search);
-const L=window.LIVE,$=id=>document.getElementById(id),key=n=>'live:'+(TEST?'test:':'')+L.session+':'+n,WHO='live:who',ID=TEST?'live:id:test':'live:id',SENT='live:signin:'+L.session;
-let cur=null;
+const L=window.LIVE,$=id=>document.getElementById(id),PRE='live:'+(TEST?'test:':'')+L.session+':',key=n=>PRE+n,WHO='live:who',ID=TEST?'live:id:test':'live:id',SENT='live:signin:'+L.session,IN=PRE+'in',OK=PRE+'open';
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),GATE=L.gate?(LOCAL?'/gviz/tq?sheet=Gate':L.gate):'';
+let cur=null,gt=0,gn=0,FAIL=!GATE;
+const OPEN=new Set([1]);try{JSON.parse(localStorage.getItem(OK)||'[]').forEach(n=>OPEN.add(n))}catch(e){}
 $('ttl').textContent=L.session+': your answers';
-if(TEST){const t=document.createElement('p');t.textContent='TEST MODE. These answers are not counted in the session. You can answer a question again and again.';t.style.cssText='background:#F0B24A;color:#14262B;font-weight:bold;padding:10px 12px;border-radius:8px;margin:0 0 12px';$('ttl').after(t)}
+if(TEST){const t=document.createElement('p');t.textContent='TEST MODE. These answers are not counted in the session.';t.style.cssText='background:#F0B24A;color:#14262B;font-weight:bold;padding:10px 12px;border-radius:8px;margin:0 0 12px';$('ttl').after(t)}
 function who(){return localStorage.getItem(WHO)||''}
 const COL={'bvrithyderabad.edu.in':'BVRITH','bvrit.ac.in':'BVRITN','svecw.edu.in':'SVECW','vishnu.edu.in':'VIT'};
 function tag(){const w=who();if(w.startsWith('roll:'))return w.slice(5).split(' ')[0]||'other';return COL[w.split('@').pop()]||'other'}
@@ -69,8 +74,12 @@ function pid(){let v=localStorage.getItem(ID);if(!v){v=(TEST?'test':'p')+Array.f
 async function signin(tries){const s=L.signin;if(TEST||!s||!who()||localStorage.getItem(SENT)===who())return;tries=tries||0;
   const p=new URLSearchParams();p.set(s.entryWho,who());p.set(s.entryId,pid());
   try{await fetch(s.form,{method:'POST',mode:'no-cors',body:p});localStorage.setItem(SENT,who())}catch(e){if(tries<4)setTimeout(()=>signin(tries+1),1500+Math.random()*2500)}}
+/* one row with question 0 tells the Sheet that this phone has signed in (no name, no email) */
+async function mark(tries){const w=who();if(!w||localStorage.getItem(IN)===w)return;tries=tries||0;
+  const p=new URLSearchParams();p.set(L.entryQ,'0');p.set(L.entryA,'in');p.set(L.entryId,pid()+'@'+tag());
+  try{await fetch(L.form,{method:'POST',mode:'no-cors',body:p});localStorage.setItem(IN,w)}catch(e){if(tries<4)setTimeout(()=>mark(tries+1),1500+Math.random()*2500)}}
 function start(){if(!who()){$('gate').style.display='block';return}
-  $('gate').style.display='none';$('main').style.display='block';signin();$('me').textContent='You are '+who().replace(/^roll:/,'')+'.';$('me').append(' ',Object.assign(document.createElement('button'),{className:'link',textContent:'Not you?',onclick:()=>{localStorage.removeItem(WHO);location.reload()}}))}
+  $('gate').style.display='none';$('main').style.display='block';signin();mark();refresh(true);$('me').textContent='You are '+who().replace(/^roll:/,'')+'.';$('me').append(' ',Object.assign(document.createElement('button'),{className:'link',textContent:'Not you?',onclick:()=>{localStorage.removeItem(WHO);location.reload()}}))}
 function setWho(v){localStorage.setItem(WHO,v);start()}
 function onCredential(r){try{const p=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
   if(p.email)setWho(p.email.toLowerCase())}catch(e){$('gmsg').textContent='Google sign-in did not work. Use your college and roll number.'}}
@@ -79,31 +88,49 @@ function renderButton(){if(!window.google||!google.accounts||!google.accounts.id
   google.accounts.id.renderButton($('gbtn'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'rectangular',logo_alignment:'left',width:300})}
 $('rollgo').onclick=()=>{const c=$('col').value,v=$('roll').value.trim().toUpperCase().replace(/\s+/g,'');
   if(!c){$('gmsg').textContent='Choose your college.';return}if(v.length<5){$('gmsg').textContent='Type your full roll number.';return}setWho('roll:'+c+' '+v)};
+/* which questions are open: one small read of the Sheet tab "Gate", only at sign-in and when a locked number is tapped */
+function gread(){const u=GATE+'&tq='+encodeURIComponent('select A,B,C'),parse=d=>{if(d.status!=='ok')throw 0;return d.table.rows.map(r=>r.c.map(c=>c?c.v:null))};
+  return fetch(u+'&tqx=out:json').then(r=>r.text()).then(t=>parse(JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))))
+    .catch(()=>new Promise((ok,no)=>{const id='gq'+Date.now()+(gn++),s=document.createElement('script'),end=()=>{clearTimeout(t);delete window[id];s.remove()},t=setTimeout(()=>{end();no()},3000);
+      window[id]=d=>{end();try{ok(parse(d))}catch(e){no()}};s.onerror=()=>{end();no()};s.src=u+'&tqx=responseHandler:'+id;document.head.append(s)}))}
+async function refresh(force){if(!GATE||(!force&&Date.now()-gt<4000))return;gt=Date.now();
+  try{const rows=await gread();FAIL=false;rows.forEach(r=>{if(r[TEST?2:1]===true)OPEN.add(+r[0])});localStorage.setItem(OK,JSON.stringify([...OPEN]))}
+  catch(e){FAIL=true}   /* the Sheet cannot be read: do not hold anyone back */
+  paint()}
+const isOpen=n=>FAIL||OPEN.has(n);
+function paint(){L.questions.forEach(q=>$('n'+q.n).classList.toggle('lock',!isOpen(q.n)))}
 L.questions.forEach(q=>{const b=document.createElement('button');b.textContent=q.n;b.id='n'+q.n;
-  if(localStorage.getItem(key(q.n)))b.classList.add('done');b.onclick=()=>openQ(q);$('nums').append(b)});
+  if(localStorage.getItem(key(q.n)))b.classList.add('done');b.onclick=()=>tap(q);$('nums').append(b)});paint();
 function say(t,bad){const m=$('msg');m.textContent=t;m.className=bad?'bad':'';m.style.display=t?'block':'none'}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
-function openQ(q){cur=q;document.querySelectorAll('.nums button').forEach(b=>b.classList.toggle('on',b.id==='n'+q.n));
-  $('q').style.display='block';$('qt').textContent='Question '+q.n;const body=$('body');body.textContent='';say('');
+function pick(q){cur=q;document.querySelectorAll('.nums button').forEach(b=>b.classList.toggle('on',b.id==='n'+q.n));$('q').style.display='block';$('body').textContent=''}
+async function tap(q){if(!isOpen(q.n)){pick(q);$('qt').textContent='Question '+q.n;say('Checking...');await refresh();
+    if(!isOpen(q.n)){if(cur===q)say('Question '+q.n+' is not open yet. It opens when its slide is on the screen. Tap '+q.n+' again then.');return}if(cur!==q)return}
+  openQ(q)}
+const short=a=>a.length>90?a.slice(0,90)+'...':a;
+function chgBtn(q){const b=el('button','link','Change my answer');b.onclick=()=>openQ(q,true);return b}
+function openQ(q,chg){pick(q);$('qt').textContent=q.text;const body=$('body');say('');
   const was=localStorage.getItem(key(q.n));
-  if(was&&!TEST){say('Your answer: '+shown(q,was)+'. Look at the screen.');return}
-  if(q.fields){body.append(el('p','hint','Fill in the five blanks shown on the screen. Send one answer for your group.'));
-    const ins=q.fields.map((f,i)=>{const l=el('label','',(i+1)+'. '+f);const x=el('input');x.maxLength=120;x.autocomplete='off';l.htmlFor=x.id='f'+i;body.append(l,x);return x});
+  if(was&&!chg){say(q.fb?'Your feedback is sent. Thank you.':'Your answer: '+short(was)+'. Look at the screen.');body.append(chgBtn(q));return}
+  if(q.fb){body.append(el('p','hint',q.hint));
+    const rs=q.ratings.map(([k,lab])=>{body.append(el('label','',lab));const row=el('div','rt');let v=0;
+      const bs=[1,2,3,4,5].map(n=>{const b=el('button','',String(n));b.onclick=()=>{v=n;bs.forEach((x,i)=>x.classList.toggle('on',i+1===n))};row.append(b);return b});body.append(row);return()=>k+'='+v});
+    const ins=q.fields.map(([k,lab],i)=>{const l=el('label','',lab),x=el('textarea');x.maxLength=300;x.rows=2;l.htmlFor=x.id='f'+i;body.append(l,x);return()=>k+': '+x.value.trim().replace(/\|/g,'/')});
+    const s=el('button','send','Send');s.onclick=()=>{const r=rs.map(f=>f());if(r.some(x=>x.endsWith('=0'))){say('Please choose 1 to 5 on each of the six lines.',true);return}send(q,r.join('; ')+' | '+ins.map(f=>f()).join(' | '))};body.append(s)}
+  else if(q.fields){if(q.hint)body.append(el('p','hint',q.hint));
+    const ins=q.fields.map((f,i)=>{const l=el('label','',f);const x=el('input');x.maxLength=120;x.autocomplete='off';l.htmlFor=x.id='f'+i;body.append(l,x);return x});
     const s=el('button','send','Send');s.onclick=()=>{const v=ins.map(x=>x.value.trim());if(v.every(Boolean))send(q,v.join(' | '));else say('Please fill in every line.',true)};body.append(s)}
   else if(q.open){const i=el('input');i.maxLength=40;i.autocomplete='off';i.id='txt';
     const s=el('button','send','Send');const go=()=>{const v=i.value.trim();if(v)send(q,v)};s.onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()};
-    body.append(el('p','hint',L.hideText?'Type your answer in a few words.':(q.hint||'')),i,s);i.focus()}
-  else{if(L.hideText)body.append(el('p','hint','The choices are on the screen. Tap your letter.'));q.options.forEach((o,k)=>{const b=el('button','opt');b.append(el('b','','ABCD'[k]),document.createTextNode(L.hideText?'':o));b.onclick=()=>send(q,o);body.append(b)})}}
-function shown(q,a){const k=q.options?q.options.indexOf(a):-1;return L.hideText&&k>=0?'ABCD'[k]:a}
-async function send(q,a,tries){tries=tries||0;$('body').querySelectorAll('button,input').forEach(e=>e.disabled=true);say('Sending...');
+    body.append(el('p','hint',q.hint||''),i,s);i.focus()}
+  else q.options.forEach((o,k)=>{const b=el('button','opt');b.append(el('b','','ABCD'[k]),document.createTextNode(o));b.onclick=()=>send(q,o);body.append(b)})}
+async function send(q,a,tries){tries=tries||0;const lock=v=>$('body').querySelectorAll('button,input,textarea').forEach(e=>e.disabled=v);lock(true);say('Sending...');
   const p=new URLSearchParams();p.set(L.entryQ,String(q.n));p.set(L.entryA,a);p.set(L.entryId,pid()+'@'+tag());
-  try{const r=await fetch(L.form,{method:'POST',mode:'no-cors',redirect:L.detectBlock?'manual':'follow',body:p});
-    if(L.detectBlock&&r.type==='opaqueredirect'){$('body').querySelectorAll('button,input').forEach(e=>e.disabled=false);say('Not sent. Google is blocking this Wi-Fi. Turn off Wi-Fi, use mobile data, and tap again.',true);return}
-    localStorage.setItem(key(q.n),a);$('n'+q.n).classList.add('done');$('body').textContent='';say('Sent: '+shown(q,a)+'. Look at the screen.')}
+  try{await fetch(L.form,{method:'POST',mode:'no-cors',body:p});
+    localStorage.setItem(key(q.n),a);$('n'+q.n).classList.add('done');if(cur!==q)return;$('body').textContent='';say(q.fb?'Sent. Thank you.':'Sent: '+short(a)+'. Look at the screen.');$('body').append(chgBtn(q))}
   catch(e){if(tries<3){setTimeout(()=>send(q,a,tries+1),800+Math.random()*1500)}
-    else{$('body').querySelectorAll('button,input').forEach(e=>e.disabled=false);say('Could not send. Check your internet and tap again.',true)}}}
+    else{lock(false);say('Could not send. Check your internet and tap again.',true)}}}
 start();addEventListener('load',()=>setTimeout(renderButton,50));
-/* the college and roll number form is always shown */
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="renderButton()"></script>
 </body></html>

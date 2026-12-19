@@ -10,13 +10,14 @@ window.LIVE = {
   entryA: 'entry.19837588',
   entryId: 'entry.1579882031',
   detectBlock: false,  // keep false: browsers refuse the check this flag switches on, and no answer is sent
-  hideText: true,   // phones show only "Question N" and the letters; the wording is on the slide
+  // which questions are open: the Sheet tab "Gate" (question, open, open in test mode)
+  gate: 'https://docs.google.com/spreadsheets/d/1gobvj_w0OqCT1VnqyZtdHaT-0Pfluk0wCqs8VarFEX8/gviz/tq?sheet=Gate&headers=1&range=A1:C10',
   signin: null,   // { form, entryWho, entryId } once the sign-in Form exists
   questions: [
     { n: 1, text: 'Which app do you spend the most time on?',
       options: ['YouTube', 'Instagram', 'WhatsApp', 'Wikipedia (I can hope!)'] },
     { n: 2, text: 'What does this line show?', open: true, hint: 'One or two words' },
-    { n: 3, text: 'Out of 100 children, how many died before growing up?',
+    { n: 3, text: 'Out of 100 children, how many died before the age of 15?',
       options: ['25 then, 4 now', '48 then, 4 now', '48 then, 12 now', '70 then, 12 now'] },
     { n: 4, text: 'Which drug gets the money?',
       options: ['Early-stage cancer', 'Late-stage cancer'] },
@@ -27,6 +28,11 @@ window.LIVE = {
       options: ['Electricity', 'Radio', 'Color television', 'The internet'] },
     { n: 8, text: 'A problem in one of your schools',
       hint: 'One answer for your group. Please do not name the school or any teacher.',
-      fields: ['Who has the problem?', 'Where?', 'What goes wrong?', 'Why does it happen?', 'What does it lead to?'] }
+      fields: ['Who has the problem?', 'Where?', 'What goes wrong?', 'Why does it happen?', 'What does it lead to?'] },
+    { n: 9, fb: true, text: 'Feedback on this session', hint: 'On each line, 1 is poor and 5 is very good.',
+      ratings: [['clarity', 'How clear was the session?'], ['useful', 'How useful was the session?'],
+                ['follow', 'How easy was it, technically, to follow the session?'], ['audio', 'Audio quality'], ['video', 'Video quality'],
+                ['switch', 'How easy was it to move between working with classmates and the lecture?']],
+      fields: [['change', 'What should change in the next session?'], ['liked', 'What did you like about this session?'], ['takeaway', 'One takeaway for you']] }
   ]
 };
