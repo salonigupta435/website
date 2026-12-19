@@ -45,6 +45,7 @@ textarea{font:inherit;width:100%;padding:12px;border:2px solid #C9B98F;border-ra
 .sg{margin:-4px 0 8px}.sg button{display:block;width:100%;text-align:left;padding:10px 12px;margin:0 0 4px;font-size:16px;font-weight:600;border-radius:8px;background:#FFFDF7;border:2px solid #0E5E5C;color:#14262B}.sg small{font-weight:400;color:#4C6066;margin-left:6px}.gm.ok{border-color:#0E5E5C;background:#EEF6F3}
 #gtop{margin:0 0 14px;padding:12px 14px;border-radius:8px;background:#F0B24A;color:#14262B;font-weight:700}#gtop:empty{display:none}
 #roll.warn{border-color:#D9822B;background:#FFF1DC}
+.nl{margin:0 0 8px;color:#4C6066;font-size:15px}#addg{margin:0 0 18px}
 </style></head><body>
 <h1 id="ttl"></h1>
 <div id="gate">
@@ -61,34 +62,20 @@ textarea{font:inherit;width:100%;padding:12px;border:2px solid #C9B98F;border-ra
 </div>
 <div id="main">
   <p id="me"></p>
-  <div id="grp" style="display:none">
-    <h2 class="gh">Your group</h2>
-    <p class="sub">Type the name or roll number of each other person in your group, then tap the right match. If your group is smaller, leave the extra lines empty.</p>
-    <input class="gm" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Member 2: name or roll number"><div class="sg"></div>
-    <input class="gm" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Member 3: name or roll number"><div class="sg"></div>
-    <input class="gm" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Member 4: name or roll number"><div class="sg"></div>
-    <input class="gm" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Member 5, if any: name or roll number"><div class="sg"></div>
-    <p class="sub" style="margin-top:16px">Who answers for your group on the phone?</p>
-    <div class="rt"><button id="gme">I do</button><button id="gother">Another member</button></div>
-    <button class="send" id="gsave">Save and continue</button>
-    <p id="gm2"></p>
-    <p style="text-align:center;margin:14px 0 0"><button class="link" id="gskip">Skip for now</button></p>
-  </div>
-  <div id="qa">
   <p id="gnote"></p>
+  <button class="send" id="addg" style="display:none">Add my group</button>
   <p class="sub">Tap the question number shown on the screen.</p>
   <div class="nums" id="nums"></div>
   <div id="q"><p id="qt"></p><div id="body"></div><p id="msg"></p></div>
-  </div>
 </div>
-<script src="config.js?v=202612182211"></script>
+<script src="config.js?v=202612182220"></script>
 <script>
 const TEST=/[?&]test=1/.test(location.search);
 const LS=(()=>{try{localStorage.getItem('x');return localStorage}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();
 const L=window.LIVE,$=id=>document.getElementById(id),PRE='live:'+(TEST?'test:':'')+L.session+':',key=n=>PRE+n,WHO='live:who',ID=TEST?'live:id:test':'live:id',SENT='live:signin:'+L.session,IN=PRE+'in',OK=PRE+'open';
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),GATE=L.gate?(LOCAL?'/gviz/tq?sheet=Gate':L.gate):'';
 let cur=null,gt=0,gn=0,FAIL=!GATE;
-const OPEN=new Set([1]);try{JSON.parse(LS.getItem(OK)||'[]').forEach(n=>OPEN.add(n))}catch(e){}
+const OPEN=new Set();try{JSON.parse(LS.getItem(OK)||'[]').forEach(n=>OPEN.add(n))}catch(e){}
 $('ttl').textContent=L.session+': your answers';
 if(TEST){const t=document.createElement('p');t.textContent='TEST MODE. These answers are not counted in the session.';t.style.cssText='background:#F0B24A;color:#14262B;font-weight:bold;padding:10px 12px;border-radius:8px;margin:0 0 12px';$('ttl').after(t)}
 function who(){return LS.getItem(WHO)||''}
@@ -107,24 +94,24 @@ const GK=PRE+'grp';let ROS=[];
 async function attend(data,tries){const s=L.attend;if(!s)return;tries=tries||0;const p=new URLSearchParams();p.set(s.entry,(TEST?'TEST | ':'')+data);
   try{await fetch(s.form,{method:'POST',mode:'no-cors',body:p})}catch(e){if(tries<4)setTimeout(()=>attend(data,tries+1),1500+Math.random()*2500)}}
 function ownRoll(){const w=who();return (w.startsWith('roll:')?w.slice(5).split(' ').slice(1).join(''):w.split('@')[0]).toUpperCase()}
-function showQA(){$('grp').style.display='none';$('qa').style.display='block';$('gnote').textContent=LS.getItem(GK)==='member'?'Another member answers for your group. You can still answer here if you are asked to.':''}
-function group(){if(!L.attend||LS.getItem(GK)){showQA();return}
-  const ins=[...document.querySelectorAll('.gm')],own=ownRoll();let role='';
+/* attendance: one row when the student signs in. Group: question 1, filled in by the student who answers. */
+function attendOnce(){const w=who(),k=PRE+'att';if(!w||LS.getItem(k)===w)return;LS.setItem(k,w);attend([w,pid()+'@'+tag(),'signed in','',LS.getItem(PRE+'rollwarn')?'roll number unusual':''].join(' | '))}
+function groupForm(q,body){const own=ownRoll(),ins=[];
   if(L.names&&!ROS.length)fetch(L.names.replace('{c}',tag())).then(r=>r.ok?r.json():[]).then(d=>{ROS=d}).catch(()=>{});
-  ins.forEach(i=>{const box=i.nextElementSibling;i.value='';i.dataset.roll='';i.classList.remove('ok');box.textContent='';
-    i.oninput=()=>{i.dataset.roll='';i.classList.remove('ok');box.textContent='';const q=i.value.trim().toUpperCase().replace(/\s+/g,' ');if(q.length<2)return;
-      const taken=new Set(ins.map(x=>x.dataset.roll).filter(Boolean)),hit=[];
-      for(const r of ROS){if(r[0]===own||taken.has(r[0]))continue;const n=r[1].toUpperCase();if(r[0].includes(q.replace(/ /g,''))||n.startsWith(q)||n.includes(' '+q)){hit.push(r);if(hit.length===6)break}}
-      hit.forEach(r=>{const b=document.createElement('button'),sm=document.createElement('small');b.type='button';b.textContent=r[1];sm.textContent=r[0];b.append(sm);
-        b.onclick=()=>{i.value=r[1]+' ('+r[0]+')';i.dataset.roll=r[0];i.classList.add('ok');box.textContent=''};box.append(b)})}});$('grp').style.display='block';$('qa').style.display='none';
-  const pickRole=(r,b)=>{role=r;$('gme').classList.toggle('on',b===$('gme'));$('gother').classList.toggle('on',b===$('gother'))};
-  $('gme').onclick=()=>pickRole('answers',$('gme'));$('gother').onclick=()=>pickRole('member',$('gother'));
-  const fin=(r,ms)=>{LS.setItem(GK,r);attend([who(),pid()+'@'+tag(),r,ms.join(', '),LS.getItem(RW)?'roll number unusual':''].join(' | '));showQA()};
-  $('gsave').onclick=()=>{if(!role){$('gm2').textContent='Choose who answers for your group.';return}$('gm2').textContent='';
-    fin(role,ins.map(i=>i.dataset.roll||i.value.trim().replace(/\s+/g,' ').replace(/[|,]/g,' ')).filter(v=>v&&v.toUpperCase()!==own))};
-  $('gskip').onclick=()=>fin('skipped',[])}
+  body.append(el('p','hint',q.hint));
+  ['2','3','4','5, if any'].forEach(x=>{const i=el('input','gm'),box=el('div','sg');i.maxLength=60;i.autocomplete='off';i.setAttribute('autocapitalize','words');i.placeholder='Member '+x+': name or roll number';i.dataset.roll='';
+    i.oninput=()=>{i.dataset.roll='';i.classList.remove('ok');box.textContent='';const v=i.value.trim().toUpperCase().replace(/\s+/g,' ');if(v.length<2)return;
+      const taken=new Set(ins.map(y=>y.dataset.roll).filter(Boolean)),hit=[];
+      for(const r of ROS){if(r[0]===own||taken.has(r[0]))continue;const n=r[1].toUpperCase();if(r[0].includes(v.replace(/ /g,''))||n.startsWith(v)||n.includes(' '+v)){hit.push(r);if(hit.length===6)break}}
+      hit.forEach(r=>{const b=el('button','',r[1]);b.type='button';b.append(el('small','',r[0]));
+        b.onclick=()=>{i.value=r[1]+' ('+r[0]+')';i.dataset.roll=r[0];i.classList.add('ok');box.textContent=''};box.append(b)});
+      if(!hit.length&&v.length>=3)box.append(el('p','nl','Not on the list? Type the full name and roll number, then continue.'))};
+    ins.push(i);body.append(i,box)});
+  const sv=el('button','send','Save my group');sv.onclick=()=>{const ms=ins.map(i=>i.dataset.roll||i.value.trim().replace(/\s+/g,' ').replace(/[|,]/g,' ')).filter(v=>v&&v.toUpperCase()!==own);
+    if(!ms.length){say('Type at least one other member of your group.',true);return}
+    attend([who(),pid()+'@'+tag(),'answers',ms.join(', '),LS.getItem(PRE+'rollwarn')?'roll number unusual':''].join(' | '));send(q,'group of '+(ms.length+1))};body.append(sv)}
 function start(){if(!who()){$('gate').style.display='block';return}
-  $('gate').style.display='none';$('main').style.display='block';group();mark();refresh(true);$('me').textContent='You are '+who().replace(/^roll:/,'')+'.';$('me').append(' ',Object.assign(document.createElement('button'),{className:'link',textContent:'Not you?',onclick:()=>{LS.removeItem(WHO);LS.removeItem(GK);location.reload()}}),' ',Object.assign(document.createElement('button'),{className:'link',textContent:'Change my group',onclick:()=>{LS.removeItem(GK);group()}}))}
+  $('gate').style.display='none';$('main').style.display='block';attendOnce();mark();refresh(true);$('gnote').textContent='You are signed in. Your attendance is marked.';$('me').textContent='You are '+who().replace(/^roll:/,'')+'.';$('me').append(' ',Object.assign(document.createElement('button'),{className:'link',textContent:'Not you?',onclick:()=>{LS.removeItem(WHO);location.reload()}}))}
 function setWho(v){LS.setItem(WHO,v);start()}
 function onCredential(r){try{const p=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
   const m=(p.email||'').toLowerCase();if(!m)throw 0;if(COL[m.split('@').pop()])setWho(m);else{$('gtop').textContent='You signed in with a personal Google account. To continue, choose your college and type your roll number.';document.querySelector('.gwrap').style.display='none';$('gsub').style.display='none';$('gor').style.display='none';$('gmsg').textContent='';window.scrollTo(0,0);$('col').focus()}}catch(e){$('gmsg').textContent='Google sign-in did not work. Use your college and roll number.'}}
@@ -148,7 +135,8 @@ async function refresh(force){if(!GATE||(!force&&Date.now()-gt<4000))return;gt=D
   catch(e){FAIL=true}   /* the Sheet cannot be read: do not hold anyone back */
   paint()}
 const isOpen=n=>FAIL||OPEN.has(n);
-function paint(){L.questions.forEach(q=>$('n'+q.n).classList.toggle('lock',!isOpen(q.n)))}
+function paint(){L.questions.forEach(q=>$('n'+q.n).classList.toggle('lock',!isOpen(q.n)));const g=L.questions.find(q=>q.group);if(g)$('addg').style.display=isOpen(g.n)&&!LS.getItem(key(g.n))?'block':'none'}
+$('addg').onclick=()=>tap(L.questions.find(q=>q.group));
 L.questions.forEach(q=>{if(q.then)q.then.back=q});
 L.questions.forEach(q=>{const b=document.createElement('button');b.textContent=q.n;b.id='n'+q.n;
   if(LS.getItem(key(q.n)))b.classList.add('done');b.onclick=()=>tap(q);$('nums').append(b)});paint();
@@ -162,8 +150,9 @@ const short=a=>a.length>90?a.slice(0,90)+'...':a;
 function chgBtn(q){const b=el('button','link','Change my answer');b.onclick=()=>openQ(q,true);return b}
 function openQ(q,chg){pick(q);$('qt').textContent=q.text;const body=$('body');say('');
   const was=LS.getItem(key(q.n));
-  if(was&&!chg){say(q.fb?'Your feedback is sent. Thank you.':'Your answer: '+short(was)+'. Look at the screen.');body.append(chgBtn(q));return}
-  if(q.fb){body.append(el('p','hint',q.hint));
+  if(was&&!chg){say(q.group?'Your group is saved ('+was+'). You answer for your group on this phone.':q.fb?'Your feedback is sent. Thank you.':'Your answer: '+short(was)+'. Look at the screen.');body.append(chgBtn(q));return}
+  if(q.group)groupForm(q,body);
+  else if(q.fb){body.append(el('p','hint',q.hint));
     const rs=q.ratings.map(([k,lab])=>{body.append(el('label','',lab));const row=el('div','rt');let v=0;
       const bs=[1,2,3,4,5].map(n=>{const b=el('button','',String(n));b.onclick=()=>{v=n;bs.forEach((x,i)=>x.classList.toggle('on',i+1===n))};row.append(b);return b});body.append(row);return()=>k+'='+v});
     const ins=q.fields.map(([k,lab],i)=>{const l=el('label','',lab),x=el('textarea');x.maxLength=300;x.rows=2;l.htmlFor=x.id='f'+i;body.append(l,x);return()=>k+': '+x.value.trim().replace(/\|/g,'/')});
@@ -181,7 +170,7 @@ function openQ(q,chg){pick(q);$('qt').textContent=q.text;const body=$('body');sa
 async function send(q,a,tries){tries=tries||0;const lock=v=>$('body').querySelectorAll('button,input,textarea').forEach(e=>e.disabled=v);lock(true);say('Sending...');
   const p=new URLSearchParams();p.set(L.entryQ,String(q.n));p.set(L.entryA,a);p.set(L.entryId,pid()+'@'+tag());
   try{await fetch(L.form,{method:'POST',mode:'no-cors',body:p});
-    LS.setItem(key(q.n),a);const nb=$('n'+q.n);if(nb)nb.classList.add('done');if(cur!==q)return;$('body').textContent='';if(q.then&&!LS.getItem(key(q.then.n))){cur=q.then;$('qt').textContent=q.then.text;say('Sent: '+short(a)+'.');q.then.options.forEach((o,k)=>{const x=el('button','opt');x.append(el('b','','ABCD'[k]),document.createTextNode(o));x.onclick=()=>send(q.then,o);$('body').append(x)});return}say(q.fb?'Sent. Thank you.':'Sent: '+short(a)+'. Look at the screen.');$('body').append(chgBtn(q.back||q))}
+    LS.setItem(key(q.n),a);const nb=$('n'+q.n);if(nb)nb.classList.add('done');if(q.group)paint();if(cur!==q)return;$('body').textContent='';if(q.then&&!LS.getItem(key(q.then.n))){cur=q.then;$('qt').textContent=q.then.text;say('Sent: '+short(a)+'.');q.then.options.forEach((o,k)=>{const x=el('button','opt');x.append(el('b','','ABCD'[k]),document.createTextNode(o));x.onclick=()=>send(q.then,o);$('body').append(x)});return}say(q.group?'Your group is saved. You answer for your group on this phone. Keep this page open.':q.fb?'Sent. Thank you.':'Sent: '+short(a)+'. Look at the screen.');$('body').append(chgBtn(q.back||q))}
   catch(e){if(tries<3){setTimeout(()=>send(q,a,tries+1),800+Math.random()*1500)}
     else{lock(false);say('Could not send. Check your internet and tap again.',true)}}}
 start();addEventListener('load',()=>setTimeout(renderButton,50));
