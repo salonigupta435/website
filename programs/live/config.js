@@ -14,7 +14,8 @@ window.LIVE = {
   gate: 'https://docs.google.com/spreadsheets/d/1gobvj_w0OqCT1VnqyZtdHaT-0Pfluk0wCqs8VarFEX8/gviz/tq?sheet=Gate&headers=1&range=A1:C10',
   signin: null,   // { form, entryWho, entryId } once the sign-in Form exists
   questions: [
-    { n: 1, text: 'Which app does your group spend the most time on? Agree on one. One phone answers for the whole group.',
+    { n: 1, counts: true, text: 'Which app does each person in your group spend the most time on?',
+      hint: 'One phone answers for the whole group. For each app, tap + once for every person who spends the most time on it.',
       options: ['YouTube', 'Instagram', 'WhatsApp', 'Wikipedia (I can hope!)'] },
     { n: 2, text: 'What does this line show?', open: true, hint: 'One or two words' },
     { n: 3, text: 'Out of 100 children, how many died before the age of 15?',
