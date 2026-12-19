@@ -68,11 +68,11 @@ textarea{font:inherit;width:100%;padding:12px;border:2px solid #C9B98F;border-ra
   <div class="nums" id="nums"></div>
   <div id="q"><p id="qt"></p><div id="body"></div><p id="msg"></p></div>
 </div>
-<script src="config.js?v=202612182220"></script>
+<script src="config.js?v=202612182226"></script>
 <script>
 const TEST=/[?&]test=1/.test(location.search);
 const LS=(()=>{try{localStorage.getItem('x');return localStorage}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();
-const L=window.LIVE,$=id=>document.getElementById(id),PRE='live:'+(TEST?'test:':'')+L.session+':',key=n=>PRE+n,WHO='live:who',ID=TEST?'live:id:test':'live:id',SENT='live:signin:'+L.session,IN=PRE+'in',OK=PRE+'open';
+const L=window.LIVE,$=id=>document.getElementById(id),PRE='live:'+(TEST?'test:':'')+L.session+':v2:',key=n=>PRE+n,WHO='live:who',ID=TEST?'live:id:test':'live:id',SENT='live:signin:'+L.session,IN=PRE+'in',OK=PRE+'open';
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),GATE=L.gate?(LOCAL?'/gviz/tq?sheet=Gate':L.gate):'';
 let cur=null,gt=0,gn=0,FAIL=!GATE;
 const OPEN=new Set();try{JSON.parse(LS.getItem(OK)||'[]').forEach(n=>OPEN.add(n))}catch(e){}
