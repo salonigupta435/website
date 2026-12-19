@@ -19,9 +19,11 @@ window.LIVE = {
     { n: 4, text: 'How many of your four acres do you plant with the new seed?',
       options: ['None', 'One acre', 'All four'] },
     { n: 5, text: 'What would make you plant more?', open: true, hint: 'A few words' },
-    { n: 6, text: 'Out of 100 children, how many died before growing up?',
-      options: ['20 then, 15 now', '20 then, 4 now', '50 then, 15 now', '50 then, 4 now'] },
-    { n: 7, text: 'A problem in one of your schools',
+    { n: 6, text: 'Which one reached half of the homes in the fewest years?',
+      options: ['Electricity', 'Radio', 'Color television', 'The internet'] },
+    { n: 7, text: 'Out of 100 children, how many died before growing up?',
+      options: ['25 then, 4 now', '48 then, 4 now', '48 then, 12 now', '70 then, 12 now'] },
+    { n: 8, text: 'A problem in one of your schools',
       hint: 'One answer for your group. Please do not name the school or any teacher.',
       fields: ['Who has the problem?', 'Where?', 'What goes wrong?', 'Why does it happen?', 'What does it lead to?'] }
   ]
