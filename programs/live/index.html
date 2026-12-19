@@ -61,29 +61,30 @@ textarea{font:inherit;width:100%;padding:12px;border:2px solid #C9B98F;border-ra
 <script src="config.js"></script>
 <script>
 const TEST=/[?&]test=1/.test(location.search);
+const LS=(()=>{try{localStorage.getItem('x');return localStorage}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();
 const L=window.LIVE,$=id=>document.getElementById(id),PRE='live:'+(TEST?'test:':'')+L.session+':',key=n=>PRE+n,WHO='live:who',ID=TEST?'live:id:test':'live:id',SENT='live:signin:'+L.session,IN=PRE+'in',OK=PRE+'open';
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),GATE=L.gate?(LOCAL?'/gviz/tq?sheet=Gate':L.gate):'';
 let cur=null,gt=0,gn=0,FAIL=!GATE;
-const OPEN=new Set([1]);try{JSON.parse(localStorage.getItem(OK)||'[]').forEach(n=>OPEN.add(n))}catch(e){}
+const OPEN=new Set([1]);try{JSON.parse(LS.getItem(OK)||'[]').forEach(n=>OPEN.add(n))}catch(e){}
 $('ttl').textContent=L.session+': your answers';
 if(TEST){const t=document.createElement('p');t.textContent='TEST MODE. These answers are not counted in the session.';t.style.cssText='background:#F0B24A;color:#14262B;font-weight:bold;padding:10px 12px;border-radius:8px;margin:0 0 12px';$('ttl').after(t)}
-function who(){return localStorage.getItem(WHO)||''}
+function who(){return LS.getItem(WHO)||''}
 const COL={'bvrithyderabad.edu.in':'BVRITH','bvrit.ac.in':'BVRITN','svecw.edu.in':'SVECW','vishnu.edu.in':'VIT'};
 function tag(){const w=who();if(w.startsWith('roll:'))return w.slice(5).split(' ')[0]||'other';return COL[w.split('@').pop()]||'other'}
-function pid(){let v=localStorage.getItem(ID);if(!v){v=(TEST?'test':'p')+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36).padStart(2,'0')).join('');localStorage.setItem(ID,v)}return v}
-async function signin(tries){const s=L.signin;if(TEST||!s||!who()||localStorage.getItem(SENT)===who())return;tries=tries||0;
+function pid(){let v=LS.getItem(ID);if(!v){v=(TEST?'test':'p')+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36).padStart(2,'0')).join('');LS.setItem(ID,v)}return v}
+async function signin(tries){const s=L.signin;if(TEST||!s||!who()||LS.getItem(SENT)===who())return;tries=tries||0;
   const p=new URLSearchParams();p.set(s.entryWho,who());p.set(s.entryId,pid());
-  try{await fetch(s.form,{method:'POST',mode:'no-cors',body:p});localStorage.setItem(SENT,who())}catch(e){if(tries<4)setTimeout(()=>signin(tries+1),1500+Math.random()*2500)}}
+  try{await fetch(s.form,{method:'POST',mode:'no-cors',body:p});LS.setItem(SENT,who())}catch(e){if(tries<4)setTimeout(()=>signin(tries+1),1500+Math.random()*2500)}}
 /* one row with question 0 tells the Sheet that this phone has signed in (no name, no email) */
-async function mark(tries){const w=who();if(!w||localStorage.getItem(IN)===w)return;tries=tries||0;
+async function mark(tries){const w=who();if(!w||LS.getItem(IN)===w)return;tries=tries||0;
   const p=new URLSearchParams();p.set(L.entryQ,'0');p.set(L.entryA,'in');p.set(L.entryId,pid()+'@'+tag());
-  try{await fetch(L.form,{method:'POST',mode:'no-cors',body:p});localStorage.setItem(IN,w)}catch(e){if(tries<4)setTimeout(()=>mark(tries+1),1500+Math.random()*2500)}}
+  try{await fetch(L.form,{method:'POST',mode:'no-cors',body:p});LS.setItem(IN,w)}catch(e){if(tries<4)setTimeout(()=>mark(tries+1),1500+Math.random()*2500)}}
 function start(){if(!who()){$('gate').style.display='block';return}
-  $('gate').style.display='none';$('main').style.display='block';signin();mark();refresh(true);$('me').textContent='You are '+who().replace(/^roll:/,'')+'.';$('me').append(' ',Object.assign(document.createElement('button'),{className:'link',textContent:'Not you?',onclick:()=>{localStorage.removeItem(WHO);location.reload()}}))}
-function setWho(v){localStorage.setItem(WHO,v);start()}
+  $('gate').style.display='none';$('main').style.display='block';signin();mark();refresh(true);$('me').textContent='You are '+who().replace(/^roll:/,'')+'.';$('me').append(' ',Object.assign(document.createElement('button'),{className:'link',textContent:'Not you?',onclick:()=>{LS.removeItem(WHO);location.reload()}}))}
+function setWho(v){LS.setItem(WHO,v);start()}
 function onCredential(r){try{const p=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
-  if(p.email)setWho(p.email.toLowerCase())}catch(e){$('gmsg').textContent='Google sign-in did not work. Use your college and roll number.'}}
-function renderButton(){if(!window.google||!google.accounts||!google.accounts.id||who())return;
+  const m=(p.email||'').toLowerCase();if(!m)throw 0;if(COL[m.split('@').pop()])setWho(m);else $('gmsg').textContent='That is not a college account. Choose your college and type your roll number.'}catch(e){$('gmsg').textContent='Google sign-in did not work. Use your college and roll number.'}}
+let gdone=false;function renderButton(){if(gdone||!window.google||!google.accounts||!google.accounts.id||who())return;gdone=true;
   google.accounts.id.initialize({client_id:L.clientId,callback:onCredential,auto_select:false,ux_mode:'popup',context:'signin',itp_support:true});
   google.accounts.id.renderButton($('gbtn'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'rectangular',logo_alignment:'left',width:300})}
 $('rollgo').onclick=()=>{const c=$('col').value,v=$('roll').value.trim().toUpperCase().replace(/\s+/g,'');
@@ -94,13 +95,13 @@ function gread(){const u=GATE+'&tq='+encodeURIComponent('select A,B,C'),parse=d=
     .catch(()=>new Promise((ok,no)=>{const id='gq'+Date.now()+(gn++),s=document.createElement('script'),end=()=>{clearTimeout(t);delete window[id];s.remove()},t=setTimeout(()=>{end();no()},3000);
       window[id]=d=>{end();try{ok(parse(d))}catch(e){no()}};s.onerror=()=>{end();no()};s.src=u+'&tqx=responseHandler:'+id;document.head.append(s)}))}
 async function refresh(force){if(!GATE||(!force&&Date.now()-gt<4000))return;gt=Date.now();
-  try{const rows=await gread();FAIL=false;rows.forEach(r=>{if(r[TEST?2:1]===true)OPEN.add(+r[0])});localStorage.setItem(OK,JSON.stringify([...OPEN]))}
+  try{const rows=await gread();FAIL=false;rows.forEach(r=>{if(r[TEST?2:1]===true)OPEN.add(+r[0])});LS.setItem(OK,JSON.stringify([...OPEN]))}
   catch(e){FAIL=true}   /* the Sheet cannot be read: do not hold anyone back */
   paint()}
 const isOpen=n=>FAIL||OPEN.has(n);
 function paint(){L.questions.forEach(q=>$('n'+q.n).classList.toggle('lock',!isOpen(q.n)))}
 L.questions.forEach(q=>{const b=document.createElement('button');b.textContent=q.n;b.id='n'+q.n;
-  if(localStorage.getItem(key(q.n)))b.classList.add('done');b.onclick=()=>tap(q);$('nums').append(b)});paint();
+  if(LS.getItem(key(q.n)))b.classList.add('done');b.onclick=()=>tap(q);$('nums').append(b)});paint();
 function say(t,bad){const m=$('msg');m.textContent=t;m.className=bad?'bad':'';m.style.display=t?'block':'none'}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
 function pick(q){cur=q;document.querySelectorAll('.nums button').forEach(b=>b.classList.toggle('on',b.id==='n'+q.n));$('q').style.display='block';$('body').textContent=''}
@@ -110,7 +111,7 @@ async function tap(q){if(!isOpen(q.n)){pick(q);$('qt').textContent='Question '+q
 const short=a=>a.length>90?a.slice(0,90)+'...':a;
 function chgBtn(q){const b=el('button','link','Change my answer');b.onclick=()=>openQ(q,true);return b}
 function openQ(q,chg){pick(q);$('qt').textContent=q.text;const body=$('body');say('');
-  const was=localStorage.getItem(key(q.n));
+  const was=LS.getItem(key(q.n));
   if(was&&!chg){say(q.fb?'Your feedback is sent. Thank you.':'Your answer: '+short(was)+'. Look at the screen.');body.append(chgBtn(q));return}
   if(q.fb){body.append(el('p','hint',q.hint));
     const rs=q.ratings.map(([k,lab])=>{body.append(el('label','',lab));const row=el('div','rt');let v=0;
@@ -127,7 +128,7 @@ function openQ(q,chg){pick(q);$('qt').textContent=q.text;const body=$('body');sa
 async function send(q,a,tries){tries=tries||0;const lock=v=>$('body').querySelectorAll('button,input,textarea').forEach(e=>e.disabled=v);lock(true);say('Sending...');
   const p=new URLSearchParams();p.set(L.entryQ,String(q.n));p.set(L.entryA,a);p.set(L.entryId,pid()+'@'+tag());
   try{await fetch(L.form,{method:'POST',mode:'no-cors',body:p});
-    localStorage.setItem(key(q.n),a);$('n'+q.n).classList.add('done');if(cur!==q)return;$('body').textContent='';say(q.fb?'Sent. Thank you.':'Sent: '+short(a)+'. Look at the screen.');$('body').append(chgBtn(q))}
+    LS.setItem(key(q.n),a);$('n'+q.n).classList.add('done');if(cur!==q)return;$('body').textContent='';say(q.fb?'Sent. Thank you.':'Sent: '+short(a)+'. Look at the screen.');$('body').append(chgBtn(q))}
   catch(e){if(tries<3){setTimeout(()=>send(q,a,tries+1),800+Math.random()*1500)}
     else{lock(false);say('Could not send. Check your internet and tap again.',true)}}}
 start();addEventListener('load',()=>setTimeout(renderButton,50));
