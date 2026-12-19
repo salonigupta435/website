@@ -17,7 +17,7 @@ window.LIVE = {
     { n: 1, counts: true, text: 'Which app does each person in your group spend the most time on?',
       hint: 'One phone answers for the whole group. For each app, tap + once for every person who spends the most time on it.',
       options: ['YouTube', 'Instagram', 'WhatsApp', 'Wikipedia (I can hope!)'] },
-    { n: 2, text: 'What does this line show?', open: true, hint: 'One or two words' },
+    { n: 2, text: 'What does the line on the screen show?', open: true, hint: 'One or two words' },
     { n: 3, text: 'Out of 100 children, how many died before the age of 15?',
       options: ['25 then, 4 now', '48 then, 4 now', '48 then, 12 now', '70 then, 12 now'] },
     { n: 4, text: 'Which drug gets the money?',
