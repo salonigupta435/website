@@ -27,6 +27,9 @@ button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid #C9B98F;b
 input{font:inherit;width:100%;padding:14px 12px;border:2px solid #C9B98F;border-radius:12px;background:#fff;margin:0 0 10px}
 label{display:block;font-size:16px;color:#4C6066;margin:0 0 4px}
 .send{width:100%;background:#0B3A3D;border-color:#0B3A3D;color:#fff}
+.rq{font-weight:700;font-size:1.2em;margin:14px 0 4px}
+#rn{background:#fff;color:#0B3A3D;margin-top:10px}
+#rc{display:block;margin-top:14px}
 .hint{color:#4C6066;font-size:16px;margin:0 0 8px}
 #msg{margin:14px 0 0;padding:14px;border-radius:12px;background:#E7EFED;font-weight:600;display:none}
 #msg.bad{background:#F8D9C4}
@@ -63,12 +66,15 @@ textarea{font:inherit;width:100%;padding:12px;border:2px solid #C9B98F;border-ra
 <div id="main">
   <p id="me"></p>
   <p id="gnote"></p>
+  <div id="role" style="display:none"><p class="rq">Who is answering for your group?</p><p class="hint">Choose after your group is formed.</p>
+    <button class="send" id="ry">I am</button><button class="send" id="rn">Someone else</button></div>
   <button class="send" id="addg" style="display:none">Add my group</button>
-  <p class="sub">Tap the question number shown on the screen.</p>
+  <p class="sub" id="sub">Tap the question number shown on the screen.</p>
   <div class="nums" id="nums"></div>
+  <button class="link" id="rc" style="display:none"></button>
   <div id="q"><p id="qt"></p><div id="body"></div><p id="msg"></p></div>
 </div>
-<script src="config.js?v=202612182258"></script>
+<script src="config.js?v=202612182300"></script>
 <script>
 const TEST=/[?&]test=1/.test(location.search);
 const LS=(()=>{try{localStorage.getItem('x');return localStorage}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();
@@ -111,7 +117,7 @@ function groupForm(q,body){const own=ownRoll(),ins=[];
     if(!ms.length){say('Type at least one other member of your group.',true);return}
     attend([who(),pid()+'@'+tag(),'answers',ms.join(', '),LS.getItem(PRE+'rollwarn')?'roll number unusual':''].join(' | '));send(q,'group of '+(ms.length+1))};body.append(sv)}
 function start(){if(!who()){$('gate').style.display='block';return}
-  $('gate').style.display='none';$('main').style.display='block';attendOnce();mark();refresh(true);$('gnote').textContent='You are signed in. Your attendance is marked.';$('me').textContent='You are '+who().replace(/^roll:/,'')+'.';$('me').append(' ',Object.assign(document.createElement('button'),{className:'link',textContent:'Not you?',onclick:()=>{LS.removeItem(WHO);location.reload()}}))}
+  $('gate').style.display='none';$('main').style.display='block';attendOnce();mark();refresh(true);if($('nums').children.length)paint();$('me').textContent='You are '+who().replace(/^roll:/,'')+'.';$('me').append(' ',Object.assign(document.createElement('button'),{className:'link',textContent:'Not you?',onclick:()=>{LS.removeItem(WHO);location.reload()}}))}
 function setWho(v){LS.setItem(WHO,v);start()}
 function onCredential(r){try{const p=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
   const m=(p.email||'').toLowerCase();if(!m)throw 0;if(COL[m.split('@').pop()])setWho(m);else{$('gtop').textContent='You signed in with a personal Google account. To continue, choose your college and type your roll number.';document.querySelector('.gwrap').style.display='none';$('gsub').style.display='none';$('gor').style.display='none';$('gmsg').textContent='';window.scrollTo(0,0);$('col').focus()}}catch(e){$('gmsg').textContent='Google sign-in did not work. Use your college and roll number.'}}
@@ -135,7 +141,18 @@ async function refresh(force){if(!GATE||(!force&&Date.now()-gt<4000))return;gt=D
   catch(e){FAIL=true}   /* the Sheet cannot be read: do not hold anyone back */
   paint()}
 const isOpen=n=>FAIL||OPEN.has(n);
-function paint(){L.questions.forEach(q=>$('n'+q.n).classList.toggle('lock',!isOpen(q.n)));const g=L.questions.find(q=>q.group);if(g)$('addg').style.display=isOpen(g.n)&&!LS.getItem(key(g.n))?'block':'none'}
+const RK=PRE+'role',GQ=L.questions.find(q=>q.group),FQ=L.questions.find(q=>q.fb);
+  /* who answers for the group: 'yes' this phone, 'no' someone else (that phone sees only the feedback question) */
+  const role=()=>!GQ?'yes':LS.getItem(RK)||(LS.getItem(key(GQ.n))?'yes':'');
+  function paint(){const r=role();
+    L.questions.forEach(q=>{const b=$('n'+q.n);b.classList.toggle('lock',!isOpen(q.n));b.style.display=r==='yes'||(r==='no'&&q.fb)?'':'none'});
+    $('role').style.display=r?'none':'block';$('sub').style.display=r?'block':'none';
+    $('sub').textContent=r==='no'?'Feedback at the end: tap '+(FQ?FQ.n:'')+' when the feedback slide is on the screen.':'Tap the question number shown on the screen.';
+    $('gnote').textContent=r==='no'?'Your attendance is marked. You are done until the feedback at the end.':'You are signed in. Your attendance is marked.';
+    $('rc').style.display=r&&GQ?'block':'none';$('rc').textContent=r==='no'?'Change: I am answering for my group':'Change: someone else is answering';
+    if(GQ)$('addg').style.display=r==='yes'&&!LS.getItem(key(GQ.n))?'block':'none'}
+  function setRole(v){LS.setItem(RK,v);cur=null;$('q').style.display='none';paint();if(v==='yes')refresh(true)}
+  $('ry').onclick=()=>setRole('yes');$('rn').onclick=()=>setRole('no');$('rc').onclick=()=>setRole(role()==='no'?'yes':'no');
 $('addg').onclick=()=>tap(L.questions.find(q=>q.group));
 L.questions.forEach(q=>{if(q.then)q.then.back=q});
 L.questions.forEach(q=>{const b=document.createElement('button');b.textContent=q.n;b.id='n'+q.n;
