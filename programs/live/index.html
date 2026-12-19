@@ -50,12 +50,14 @@ label{display:block;font-size:16px;color:#4C6066;margin:0 0 4px}
 </div>
 <script src="config.js"></script>
 <script>
-const L=window.LIVE,$=id=>document.getElementById(id),key=n=>'live:'+L.session+':'+n,WHO='live:who',ID='live:id',SENT='live:signin:'+L.session;
+const TEST=/[?&]test=1/.test(location.search);
+const L=window.LIVE,$=id=>document.getElementById(id),key=n=>'live:'+(TEST?'test:':'')+L.session+':'+n,WHO='live:who',ID=TEST?'live:id:test':'live:id',SENT='live:signin:'+L.session;
 let cur=null;
 $('ttl').textContent=L.session+': your answers';
+if(TEST){const t=document.createElement('p');t.textContent='TEST MODE. These answers are not counted in the session. You can answer a question again and again.';t.style.cssText='background:#F0B24A;color:#14262B;font-weight:bold;padding:10px 12px;border-radius:8px;margin:0 0 12px';$('ttl').after(t)}
 function who(){return localStorage.getItem(WHO)||''}
-function pid(){let v=localStorage.getItem(ID);if(!v){v='p'+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36).padStart(2,'0')).join('');localStorage.setItem(ID,v)}return v}
-async function signin(tries){const s=L.signin;if(!s||!who()||localStorage.getItem(SENT)===who())return;tries=tries||0;
+function pid(){let v=localStorage.getItem(ID);if(!v){v=(TEST?'test':'p')+Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36).padStart(2,'0')).join('');localStorage.setItem(ID,v)}return v}
+async function signin(tries){const s=L.signin;if(TEST||!s||!who()||localStorage.getItem(SENT)===who())return;tries=tries||0;
   const p=new URLSearchParams();p.set(s.entryWho,who());p.set(s.entryId,pid());
   try{await fetch(s.form,{method:'POST',mode:'no-cors',body:p});localStorage.setItem(SENT,who())}catch(e){if(tries<4)setTimeout(()=>signin(tries+1),1500+Math.random()*2500)}}
 function start(){if(!who()){$('gate').style.display='block';return}
@@ -75,7 +77,7 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.t
 function open(q){cur=q;document.querySelectorAll('.nums button').forEach(b=>b.classList.toggle('on',b.id==='n'+q.n));
   $('q').style.display='block';$('qt').textContent=q.text;const body=$('body');body.textContent='';say('');
   const was=localStorage.getItem(key(q.n));
-  if(was){say('Your answer: '+was+'. Look at the screen.');return}
+  if(was&&!TEST){say('Your answer: '+was+'. Look at the screen.');return}
   if(q.fields){if(q.hint)body.append(el('p','hint',q.hint));
     const ins=q.fields.map((f,i)=>{const l=el('label','',f);const x=el('input');x.maxLength=120;x.autocomplete='off';l.htmlFor=x.id='f'+i;body.append(l,x);return x});
     const s=el('button','send','Send');s.onclick=()=>{const v=ins.map(x=>x.value.trim());if(v.every(Boolean))send(q,v.join(' | '));else say('Please fill in every line.',true)};body.append(s)}
