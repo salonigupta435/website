@@ -40,6 +40,7 @@ select{font:inherit;width:100%;padding:14px 12px;border:2px solid #C9B98F;border
 textarea{font:inherit;width:100%;padding:12px;border:2px solid #C9B98F;border-radius:12px;background:#fff;margin:0 0 12px;resize:vertical}
 #gmsg{margin:10px 0 0;color:#9A4B0B;font-weight:600}
 .cr{display:flex;align-items:center;gap:10px;margin:10px 0}.cr span{flex:1;font-weight:600;font-size:17px}.cr button{padding:0;width:52px;height:48px;font-size:26px;line-height:1;border-radius:10px;border:2px solid #C9B98F;background:#FFFDF8;color:#14262B}.cr b{width:30px;text-align:center;font-size:22px}
+.opt small{display:block;font-weight:400;font-size:15px;line-height:1.3;margin-top:4px;color:#4C6066}
 </style></head><body>
 <h1 id="ttl"></h1>
 <div id="gate">
@@ -129,7 +130,7 @@ function openQ(q,chg){pick(q);$('qt').textContent=q.text;const body=$('body');sa
   else if(q.counts){body.append(el('p','hint',q.hint||''));const vals=q.options.map(()=>0);
     q.options.forEach((o,k)=>{const row=el('div','cr'),m=el('button','','\u2212'),v=el('b','','0'),pl=el('button','','+');const set=d=>{vals[k]=Math.max(0,Math.min(9,vals[k]+d));v.textContent=vals[k]};m.onclick=()=>set(-1);pl.onclick=()=>set(1);row.append(el('span','',o),m,v,pl);body.append(row)});
     const s=el('button','send','Send');s.onclick=()=>{if(!vals.some(Boolean)){say('Tap + once for each person in your group.',true);return}send(q,q.options.map((o,k)=>o+'='+vals[k]).join('; '))};body.append(s)}
-  else q.options.forEach((o,k)=>{const b=el('button','opt');b.append(el('b','','ABCD'[k]),document.createTextNode(o));b.onclick=()=>send(q,o);body.append(b)})}
+  else q.options.forEach((x,k)=>{const o=Array.isArray(x)?x[0]:x,b=el('button','opt');b.append(el('b','','ABCD'[k]),document.createTextNode(o));if(Array.isArray(x))b.append(el('small','',x[1]));b.onclick=()=>send(q,o);body.append(b)})}
 async function send(q,a,tries){tries=tries||0;const lock=v=>$('body').querySelectorAll('button,input,textarea').forEach(e=>e.disabled=v);lock(true);say('Sending...');
   const p=new URLSearchParams();p.set(L.entryQ,String(q.n));p.set(L.entryA,a);p.set(L.entryId,pid()+'@'+tag());
   try{await fetch(L.form,{method:'POST',mode:'no-cors',body:p});
