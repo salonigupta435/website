@@ -68,7 +68,7 @@ textarea{font:inherit;width:100%;padding:12px;border:2px solid #C9B98F;border-ra
   <div class="nums" id="nums"></div>
   <div id="q"><p id="qt"></p><div id="body"></div><p id="msg"></p></div>
 </div>
-<script src="config.js?v=202612182226"></script>
+<script src="config.js?v=202612182258"></script>
 <script>
 const TEST=/[?&]test=1/.test(location.search);
 const LS=(()=>{try{localStorage.getItem('x');return localStorage}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();
@@ -98,7 +98,7 @@ function ownRoll(){const w=who();return (w.startsWith('roll:')?w.slice(5).split(
 function attendOnce(){const w=who(),k=PRE+'att';if(!w||LS.getItem(k)===w)return;LS.setItem(k,w);attend([w,pid()+'@'+tag(),'signed in','',LS.getItem(PRE+'rollwarn')?'roll number unusual':''].join(' | '))}
 function groupForm(q,body){const own=ownRoll(),ins=[];
   if(L.names&&!ROS.length)fetch(L.names.replace('{c}',tag())).then(r=>r.ok?r.json():[]).then(d=>{ROS=d}).catch(()=>{});
-  body.append(el('p','hint',q.hint));
+  q.hint.split('\n').forEach(h=>body.append(el('p','hint',h)));
   ['2','3','4','5, if any'].forEach(x=>{const i=el('input','gm'),box=el('div','sg');i.maxLength=60;i.autocomplete='off';i.setAttribute('autocapitalize','words');i.placeholder='Member '+x+': name or roll number';i.dataset.roll='';
     i.oninput=()=>{i.dataset.roll='';i.classList.remove('ok');box.textContent='';const v=i.value.trim().toUpperCase().replace(/\s+/g,' ');if(v.length<2)return;
       const taken=new Set(ins.map(y=>y.dataset.roll).filter(Boolean)),hit=[];

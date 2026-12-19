@@ -19,7 +19,7 @@ window.LIVE = {
   signin: null,   // { form, entryWho, entryId } once the sign-in Form exists
   questions: [
     { n: 1, group: true, text: 'Your group',
-      hint: 'Only the person who answers for the group fills this in. Type the name or roll number of each other person in your group, then tap the right match.' },
+      hint: 'Only one person in your group fills this in.\nEveryone else: your attendance is marked. You are done.\nType each other member\'s name or roll number, then tap the match.' },
     { n: 2, counts: true, text: 'Which app does each person in your group spend the most time on?',
       hint: 'One phone answers for the whole group. For each app, tap + once for every person who spends the most time on it.',
       options: ['YouTube', 'Instagram', 'WhatsApp', 'Wikipedia (I can hope!)'] },
